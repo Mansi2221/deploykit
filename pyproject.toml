@@ -10,17 +10,20 @@ requires-python = ">=3.9"
 license = "MIT"
 readme = "README.md"
 authors = [
-    { name = "Mansi" },
+    { name = "Mansi Patil", email = "mansianilpatil2425@gmail.com" },
 ]
-keywords = ["ai", "production", "scanner", "devops", "llm", "deployment"]
+keywords = ["ai", "production", "scanner", "devops", "llm", "deployment", "security", "readiness"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Security",
 ]
 dependencies = [
     "click>=8.0",
@@ -38,9 +41,9 @@ dev = [
 deploykit = "deploykit.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/mansi/deploykit"
-Repository = "https://github.com/mansi/deploykit"
-Issues = "https://github.com/mansi/deploykit/issues"
+Homepage = "https://deploykit.vercel.app"
+Repository = "https://github.com/Mansi2221/deploykit"
+Issues = "https://github.com/Mansi2221/deploykit/issues"
 
 [tool.setuptools.packages.find]
 include = ["deploykit*"]

@@ -1,8 +1,10 @@
 # deploykit
 
-[![CI](https://github.com/mansi/deploykit/actions/workflows/ci.yml/badge.svg)](https://github.com/mansi/deploykit/actions/workflows/ci.yml)
+[![CI](https://github.com/Mansi2221/deploykit/actions/workflows/ci.yml/badge.svg)](https://github.com/Mansi2221/deploykit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/deploykit?color=blue)](https://pypi.org/project/deploykit/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![Live Demo](https://img.shields.io/badge/demo-deploykit.vercel.app-58A6FF)](https://deploykit.vercel.app)
 
 Production readiness scanner for AI applications. One command to find security holes, missing infrastructure, and costly LLM misconfigurations before they hit production.
 
@@ -143,7 +145,7 @@ The final score is the average across all checks, normalized to 0-100.
 ## Contributing
 
 ```bash
-git clone https://github.com/mansi/deploykit.git
+git clone https://github.com/Mansi2221/deploykit.git
 cd deploykit
 pip install -e ".[dev]"
 pytest -v
