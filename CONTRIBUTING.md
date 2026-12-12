@@ -1,35 +1,55 @@
-# Contributing to gitpulse
+# Contributing to deploykit
 
 Thanks for your interest in contributing!
 
 ## Getting Started
 
-1. Fork the repo
-2. Clone your fork: `git clone https://github.com/<your-username>/gitpulse.git`
-3. Install dependencies: `npm install`
-4. Run dev server: `npm run dev`
-5. Open http://localhost:3000
+```bash
+git clone https://github.com/Mansi2221/deploykit.git
+cd deploykit
+pip install -e ".[dev]"
+pytest tests/ -v
+```
 
 ## Project Structure
 
-- `app/page.tsx` — main page with search, dashboard, and compare views
-- `app/api/pulse/route.ts` — API endpoint that fetches GitHub data
-- `app/components/Dashboard.tsx` — single-user analytics dashboard
-- `app/components/CompareView.tsx` — side-by-side comparison
-- `app/components/RoleAnalysis.tsx` — career fit analysis with role-based scoring
-- `app/components/SearchBar.tsx` — search input with compare toggle
+```
+deploykit/
+├── cli.py           # Click CLI entrypoint
+├── scanner.py       # Orchestrator — walks project, runs checks
+├── models.py        # Pydantic models for CheckResult, Report
+├── report.py        # Terminal (Rich), JSON, and HTML renderers
+└── checks/
+    ├── security.py      # Hardcoded secrets, .env exposure, debug mode
+    ├── llm_config.py    # Timeouts, retries, model names, streaming
+    ├── api_health.py    # Health endpoints, CORS, rate limiting
+    ├── infra.py         # Dockerfile, .gitignore, CI/CD, deps
+    ├── cost.py          # Model detection, caching, cost estimates
+    └── reliability.py   # Logging, monitoring, graceful shutdown
+```
 
-## Adding a New Role
+## Adding a New Check
 
-Edit `app/components/RoleAnalysis.tsx`:
-1. Add the role key to the `RoleKey` type
-2. Add it to the `ROLES` array
-3. Add suggested profiles in `SUGGESTED_PROFILES`
-4. Add a scoring function (e.g. `analyzeNewRole`)
-5. Add the case to the switch in `analyzeRole`
+1. Create a function in the appropriate check module (or add a new module in `deploykit/checks/`)
+2. Return a list of `CheckResult` objects with status `PASS`, `WARN`, or `FAIL`
+3. Register it in `deploykit/checks/__init__.py`
+4. Add tests in `tests/`
 
-## Running Tests
+## Code Style
+
+We use [ruff](https://docs.astral.sh/ruff/) for linting and formatting:
 
 ```bash
-npm run build  # type-check + build
+ruff check deploykit/
+ruff format deploykit/
+```
+
+## Web Frontend
+
+The web scanner lives in `web/` and is a Next.js app deployed on Vercel:
+
+```bash
+cd web
+npm install
+npm run dev
 ```
