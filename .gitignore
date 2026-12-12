@@ -37,3 +37,12 @@ Thumbs.db
 
 # Reports
 deploykit-report.html
+*.json.report
+
+# Node (web frontend)
+web/node_modules/
+web/.next/
+web/out/
+
+# Docker
+*.log
