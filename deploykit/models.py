@@ -1,7 +1,8 @@
 """Data models for deploykit scan results."""
 
+import json
 from enum import Enum
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel
 
@@ -37,6 +38,50 @@ class Report(BaseModel):
 
     def filter_by_category(self, category: str) -> list[CheckResult]:
         return [c for c in self.checks if c.category == category]
+
+    def to_sarif(self) -> dict[str, Any]:
+        SARIF_SEVERITY = {
+            Severity.PASS: "note",
+            Severity.WARN: "warning",
+            Severity.FAIL: "error",
+        }
+        results = []
+        for check in self.checks:
+            result: dict[str, Any] = {
+                "ruleId": f"deploykit/{check.category}/{check.name}",
+                "level": SARIF_SEVERITY[check.severity],
+                "message": {"text": check.message},
+            }
+            if check.file:
+                location: dict[str, Any] = {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": check.file},
+                    }
+                }
+                if check.line:
+                    location["physicalLocation"]["region"] = {"startLine": check.line}
+                result["locations"] = [location]
+            if check.suggestion:
+                result["fixes"] = [{"description": {"text": check.suggestion}}]
+            results.append(result)
+
+        return {
+            "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+            "version": "2.1.0",
+            "runs": [{
+                "tool": {
+                    "driver": {
+                        "name": "deploykit",
+                        "informationUri": "https://github.com/Mansi2221/deploykit",
+                        "version": "0.1.0",
+                    }
+                },
+                "results": results,
+            }],
+        }
+
+    def to_sarif_json(self) -> str:
+        return json.dumps(self.to_sarif(), indent=2)
 
     def summary(self) -> dict:
         categories: dict[str, dict[str, int]] = {}

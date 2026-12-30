@@ -23,7 +23,7 @@ def main() -> None:
 @click.option(
     "--format", "-f",
     "output_format",
-    type=click.Choice(["terminal", "json", "html"]),
+    type=click.Choice(["terminal", "json", "html", "sarif"]),
     default="terminal",
     help="Output format for the report.",
 )
@@ -77,9 +77,16 @@ def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under:
             Path(output_file).write_text(output)
             console.print(f"[green]HTML report written to {output_file}[/green]")
         else:
-            default_name = f"deploykit-report.html"
+            default_name = "deploykit-report.html"
             Path(default_name).write_text(output)
             console.print(f"[green]HTML report written to {default_name}[/green]")
+    elif output_format == "sarif":
+        output = report.to_sarif_json()
+        if output_file:
+            Path(output_file).write_text(output)
+            console.print(f"[green]SARIF report written to {output_file}[/green]")
+        else:
+            click.echo(output)
 
     if fail_under is not None and report.score < fail_under:
         console.print(f"[red]Score {report.score} is below threshold {fail_under}[/red]")
