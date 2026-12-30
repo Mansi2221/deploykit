@@ -94,3 +94,32 @@ class Report(BaseModel):
             "pass_rate": round(self.passed / self.total_checks * 100, 1) if self.total_checks else 0.0,
             "by_category": categories,
         }
+
+    def diff(self, baseline: "Report") -> dict[str, Any]:
+        severity_rank = {Severity.PASS: 0, Severity.WARN: 1, Severity.FAIL: 2}
+        baseline_map = {c.name: c for c in baseline.checks}
+        current_map = {c.name: c for c in self.checks}
+
+        regressions = []
+        improvements = []
+        new_checks = []
+
+        for name, check in current_map.items():
+            prev = baseline_map.get(name)
+            if prev is None:
+                new_checks.append(check)
+            elif severity_rank[check.severity] > severity_rank[prev.severity]:
+                regressions.append({"check": name, "was": prev.severity.value, "now": check.severity.value})
+            elif severity_rank[check.severity] < severity_rank[prev.severity]:
+                improvements.append({"check": name, "was": prev.severity.value, "now": check.severity.value})
+
+        removed = [name for name in baseline_map if name not in current_map]
+
+        return {
+            "score_delta": round(self.score - baseline.score, 1),
+            "regressions": regressions,
+            "improvements": improvements,
+            "new_checks": [c.name for c in new_checks],
+            "removed_checks": removed,
+            "has_regressions": len(regressions) > 0,
+        }
