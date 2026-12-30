@@ -7,6 +7,7 @@ import click
 from rich.console import Console
 
 from deploykit import __version__
+from deploykit.models import Severity
 from deploykit.report import render_html, render_json, render_terminal
 from deploykit.scanner import scan
 
@@ -39,7 +40,13 @@ def main() -> None:
     default=None,
     help="Exit with code 1 if score is below this threshold.",
 )
-def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under: float | None) -> None:
+@click.option(
+    "--min-severity",
+    type=click.Choice(["pass", "warn", "fail"]),
+    default=None,
+    help="Only show checks at or above this severity level.",
+)
+def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under: float | None, min_severity: str | None) -> None:
     """Scan a project directory for production readiness."""
     console = Console(stderr=True)
 
@@ -48,6 +55,12 @@ def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under:
     except (FileNotFoundError, NotADirectoryError) as e:
         console.print(f"[red]Error:[/red] {e}")
         sys.exit(1)
+
+    if min_severity:
+        severity_rank = {"pass": 0, "warn": 1, "fail": 2}
+        min_rank = severity_rank[min_severity]
+        filtered = [c for c in report.checks if severity_rank[c.severity.value] >= min_rank]
+        report = report.model_copy(update={"checks": filtered})
 
     if output_format == "terminal":
         render_terminal(report, Console())
