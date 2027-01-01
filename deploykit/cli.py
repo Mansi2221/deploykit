@@ -46,7 +46,19 @@ def main() -> None:
     default=None,
     help="Only show checks at or above this severity level.",
 )
-def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under: float | None, min_severity: str | None) -> None:
+@click.option(
+    "--baseline",
+    type=click.Path(exists=True),
+    default=None,
+    help="Compare against a saved baseline JSON and show regressions.",
+)
+@click.option(
+    "--save-baseline",
+    type=click.Path(),
+    default=None,
+    help="Save current scan as a baseline JSON for future comparisons.",
+)
+def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under: float | None, min_severity: str | None, baseline: str | None, save_baseline: str | None) -> None:
     """Scan a project directory for production readiness."""
     console = Console(stderr=True)
 
@@ -87,6 +99,26 @@ def scan_cmd(path: str, output_format: str, output_file: str | None, fail_under:
             console.print(f"[green]SARIF report written to {output_file}[/green]")
         else:
             click.echo(output)
+
+    if save_baseline:
+        Path(save_baseline).write_text(render_json(report))
+        console.print(f"[green]Baseline saved to {save_baseline}[/green]")
+
+    if baseline:
+        import json
+        baseline_data = json.loads(Path(baseline).read_text())
+        from deploykit.models import Report as ReportModel
+        baseline_report = ReportModel(**baseline_data)
+        diff = report.diff(baseline_report)
+        if diff["has_regressions"]:
+            console.print(f"\n[red]⚠ {len(diff['regressions'])} regression(s) found vs baseline:[/red]")
+            for reg in diff["regressions"]:
+                console.print(f"  [red]↓[/red] {reg['check']}: {reg['was']} → {reg['now']}")
+        if diff["improvements"]:
+            console.print(f"\n[green]✓ {len(diff['improvements'])} improvement(s) vs baseline:[/green]")
+            for imp in diff["improvements"]:
+                console.print(f"  [green]↑[/green] {imp['check']}: {imp['was']} → {imp['now']}")
+        console.print(f"\n  Score delta: {diff['score_delta']:+.1f}")
 
     if fail_under is not None and report.score < fail_under:
         console.print(f"[red]Score {report.score} is below threshold {fail_under}[/red]")
